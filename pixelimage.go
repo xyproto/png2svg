@@ -80,8 +80,9 @@ func Erase(n int) {
 // NewPixelImage initializes a new PixelImage struct,
 // given an image.Image.
 func NewPixelImage(img image.Image, verbose bool) *PixelImage {
-	width := img.Bounds().Max.X - img.Bounds().Min.X
-	height := img.Bounds().Max.Y - img.Bounds().Min.Y
+	bounds := img.Bounds()
+	width := bounds.Dx()
+	height := bounds.Dy()
 
 	pixels := make(Pixels, width*height)
 
@@ -93,22 +94,22 @@ func NewPixelImage(img image.Image, verbose bool) *PixelImage {
 	percentage := 0
 	lastPercentage := 0
 	i := 0
-	lastLine := img.Bounds().Max.Y
+	lastLine := bounds.Max.Y
 
-	for y := img.Bounds().Min.Y; y < img.Bounds().Max.Y; y++ {
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 
 		if verbose && y != lastLine {
 			lastPercentage = percentage
-			percentage = int((float64(y) / float64(height)) * 100.0)
+			percentage = int((float64(y-bounds.Min.Y) / float64(height)) * 100.0)
 			Erase(len(fmt.Sprintf("%d%%", lastPercentage)))
 			fmt.Printf("%d%%", percentage)
 			lastLine = y
 		}
 
-		for x := img.Bounds().Min.X; x < img.Bounds().Max.X; x++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
 			c = color.NRGBAModel.Convert(img.At(x, y)).(color.NRGBA)
 			// Mark transparent pixels as already being "covered" (alpha == 0)
-			pixels[i] = &Pixel{x, y, int(c.R), int(c.G), int(c.B), int(c.A), c.A == 0}
+			pixels[i] = &Pixel{x - bounds.Min.X, y - bounds.Min.Y, int(c.R), int(c.G), int(c.B), int(c.A), c.A == 0}
 			i++
 		}
 	}
